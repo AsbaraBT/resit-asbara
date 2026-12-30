@@ -50,9 +50,7 @@ canvas{display:block;width:100%;height:auto;background:#fff;box-shadow:7px 7px 0
 fieldset{border:1.5px solid var(--line);border-radius:8px;padding:14px;margin:0;display:grid;gap:14px}
 .tick{display:flex;gap:10px;align-items:center;font-size:17px;font-weight:700;min-height:32px}
 .tick input{margin:0}
-#months{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
-#months button{padding:4px;border-color:var(--line);font-size:15px;min-height:44px}
-#months button[aria-pressed=true]{background:var(--fill);color:var(--on);border-color:var(--fill)}
+.pay{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:end}.baki{font-weight:600}.baki:empty{display:none}
 legend{font-weight:600;font-size:15px;padding:0 6px;margin-left:-6px}.opts{padding:4px 14px 10px;gap:0}.sub{border:0;padding:0;gap:0}.sub legend{padding:0;margin:0}
 .opt{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;min-height:48px;padding:6px 0;font-weight:500;font-size:16px;cursor:pointer}.opt input{margin:0}.sub .opt+.opt{border-top:1px solid var(--line)}.opt b{white-space:nowrap}
 .total{display:flex;justify-content:space-between;align-items:baseline;font-weight:800;font-size:24px}
@@ -74,16 +72,17 @@ legend{font-weight:600;font-size:15px;padding:0 6px;margin-left:-6px}.opts{paddi
 <div class="g2"><label>Nama penjaga<input id="penjaga"></label><label>No. WhatsApp penjaga<input id="tel" type="tel" inputmode="tel" placeholder="01X-XXX XXXX"></label></div>
 <label>Tahun yuran<input id="tahun" type="number" inputmode="numeric" min="2020" max="2100"></label>
 <fieldset><label class="tick"><input type="checkbox" id="adaM" checked>Yuran makan asrama</label>
-<div id="boxM" style="display:grid;gap:14px"><div id="months" role="group" aria-label="Bulan dibayar"></div>
-<fieldset class="sub" id="kats"><legend>Pendapatan isi rumah sebulan</legend></fieldset>
-<div class="g2" id="boxL" hidden><label>Amaun lain (RM)<input id="lainA" inputmode="decimal" placeholder="0.00"></label><label>Kiraan<select id="lainU"><option value="hari">Kadar sehari<option value="jum">Jumlah terus</select></label></div>
-<label id="boxH">Jumlah hari dibayar (semua bulan dipilih)<input id="hari" type="number" inputmode="numeric" min="1" max="366" placeholder="Contoh: 22"></label></div></fieldset>
+<div id="boxM" style="display:grid;gap:14px"><fieldset class="sub" id="kats"><legend>Pendapatan isi rumah sebulan</legend></fieldset>
+<label id="boxL" hidden>Jumlah yuran makan setahun (RM)<input id="lainA" inputmode="decimal" placeholder="0.00"></label>
+<div class="pay" id="payM"><label>Jumlah dibayar sekarang (RM)<input id="bayarM" inputmode="decimal" placeholder="0.00"></label><button type="button" id="fullM">Bayar penuh</button></div><p class="baki" id="infoM" role="status"></p></div></fieldset>
 <fieldset><label class="tick"><input type="checkbox" id="adaK">Yuran keperluan asrama</label>
-<div id="boxK" class="g2" hidden><label>Butiran (jika perlu)<input id="butir" placeholder="Contoh: Ansuran pertama"></label><label>Amaun (RM)<input id="amaunK" inputmode="decimal" placeholder="0.00"></label></div></fieldset>
+<div id="boxK" style="display:grid;gap:14px" hidden><label class="opt" id="boxB"><input type="checkbox" id="batik"><span>Tolak baju batik</span><b id="rBt"></b></label>
+<label>Butiran (jika perlu)<input id="butir" placeholder="Contoh: Ansuran pertama"></label>
+<div class="pay"><label>Jumlah dibayar sekarang (RM)<input id="amaunK" inputmode="decimal" placeholder="0.00"></label><button type="button" id="fullK">Bayar penuh</button></div><p class="baki" id="infoK" role="status"></p></div></fieldset>
 <div class="g2"><label>Cara bayaran<select id="cara"><option>Tunai<option>Pindahan bank<option>DuitNow QR<option>Cek</select></label><label>No. rujukan (jika ada)<input id="ruj"></label></div>
 <div class="g2"><label>Tarikh terima<input id="tarikh" type="date"></label><label>Diterima oleh<select id="oleh"></select></label></div>
-<p id="dup" class="err" role="status" hidden></p>
 <div class="total"><span>Jumlah</span><span id="sum">RM 0.00</span></div>
+<label class="opt" id="boxW"><input type="checkbox" id="autoWa" checked><span>Terus buka WhatsApp penjaga selepas resit dijana</span></label>
 <p id="ferr" class="err" role="alert" hidden></p>
 <button class="main" id="go" disabled>Jana resit</button>
 </form>
@@ -127,7 +126,7 @@ dialog form{display:grid;gap:16px}
 <label>Nama pada kepala resit<input id="s_nama"></label><label>Baris kedua (alamat atau kod sekolah)<input id="s_alamat"></label>
 <div class="g2"><label>Awalan no. resit<input id="s_awal" maxlength="8"></label></div>
 <div class="g2"><label>Keperluan murid lama (RM)<input id="s_lama" inputmode="decimal"></label><label>Keperluan murid baru (RM)<input id="s_baru" inputmode="decimal"></label></div>
-<div class="g2"><label>Makan sehari, RM1,170 – RM4,999 (RM)<input id="s_y1" inputmode="decimal"></label><label>Makan sehari, RM5,000 ke atas (RM)<input id="s_y2" inputmode="decimal"></label></div>
+<div class="g2"><label>Yuran makan, RM1,170 – RM4,999 (RM)<input id="s_m1" inputmode="decimal"></label><label>Yuran makan, RM5,000 ke atas (RM)<input id="s_m2" inputmode="decimal"></label><label>Tolakan baju batik (RM)<input id="s_batik" inputmode="decimal"></label></div>
 <p><b>Warden:</b> <span id="s_oleh"></span><br><span class="muted">Tambah warden atau tukar PIN dalam Google Sheet, menu Resit Asrama.</span></p>
 <label>Nota di bawah resit<textarea id="s_nota" rows="2"></textarea></label>
 <div><button class="main" id="ss">Simpan tetapan</button></div></form>
@@ -162,11 +161,11 @@ function kata(n){const A=['','satu','dua','tiga','empat','lima','enam','tujuh','
   return(kata(n/1e6|0)+' juta '+kata(n%1e6)).trim()}
 function words(s){const r=s/100|0,c=s%100;return'Ringgit Malaysia '+[r?kata(r):'',c?(r?'dan ':'')+kata(c)+' sen':''].filter(Boolean).join(' ')+' sahaja'}
 
-let R=[],M=[],S={nama:'Asrama SMK Bagan Terap (ASBARA)',alamat:'Kod sekolah: BEA6044',awal:'ASB',lama:13000,baru:22000,y1:100,y2:300,oleh:[],nota:'Resit ini dijana secara digital. Sila simpan sebagai rujukan.'};
+let R=[],M=[],S={nama:'Asrama SMK Bagan Terap (ASBARA)',alamat:'Kod sekolah: BEA6044',awal:'ASB',lama:13000,baru:22000,m1:25000,m2:75000,batik:3500,oleh:[],nota:'Resit ini dijana secara digital. Sila simpan sebagai rujukan.'};
 let W=[],uid=null,kat='';
 const KAT=[['0','RM1,169 ke bawah (atau RM310 per kapita)'],['1','RM1,170 – RM4,999'],['2','RM5,000 ke atas'],['L','Tiada dalam senarai']];
-const rate=k=>k==='1'?S.y1:k==='2'?S.y2:0,stat=()=>$('stB').checked?'Baru':$('stL').checked?'Lama':'';
-let downloads=null,ready=false,shown=null,bulan=new Set,lim=60,tab='jana',busy=false;
+const rate=k=>k==='1'?S.m1:k==='2'?S.m2:0,stat=()=>$('stB').checked?'Baru':$('stL').checked?'Lama':'';
+let downloads=null,ready=false,shown=null,lim=60,tab='jana',busy=false;
 
 function toast(t){$('toast').textContent=t;$('toast').hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>$('toast').hidden=true,4000)}
 const oops=e=>e?.kod==='masuk'?0:toast(e?.kod?e.message:e?.code==='invalid_argument'?'Tidak dapat disimpan. Akaun ini tiada akses menyunting.':e?.code==='quota_exceeded'?'Tidak dapat disimpan. Ruang simpanan sudah penuh.':'Tidak dapat disimpan. Semak internet dan cuba lagi.');
@@ -180,7 +179,7 @@ async function api(buat,o={}){let j;const c=new AbortController,t=setTimeout(()=
   return j.data}
 function show(){R=D.resit.sort((a,b)=>String(b.cipta).localeCompare(String(a.cipta)));M=D.murid.map(m=>({...m,tel:phone(m.tel)||''})).sort((a,b)=>a.nama.localeCompare(b.nama));
   S={...S,...D.tetapan,oleh:D.warden};uid=D.saya;W=[{id:D.saya,nama:D.saya}];if(shown)shown=R.find(r=>r.no===shown.no)||shown;
-  ready=true;$('go').disabled=busy;$('state').hidden=true;settings();students();records()}
+  ready=D.versi===2;$('go').disabled=busy||!ready;$('state').hidden=ready;if(!ready)$('state').textContent='Kod Apps Script masih versi lama. Tampal kod baharu, kemudian Deploy > Manage deployments > Edit > New version > Deploy.';settings();students();records()}
 const setR=r=>{rev++;D.resit=[r,...D.resit.filter(x=>x.no!==r.no)];show();return r},setM=m=>{rev++;D.murid=m;show()};
 const store={
   // ID permintaan kekal sama jika dicuba semula, supaya resit tidak terjana dua kali
@@ -195,6 +194,7 @@ $('fl').onsubmit=async e=>{e.preventDefault();const b=$('lb');if(b.disabled)retu
   catch(x){$('le').textContent=x.kod?x.message:'Pelayan tidak dapat dihubungi. Semak internet dan URL dalam config.js.';$('le').hidden=false}
   b.disabled=false;b.textContent='Log masuk'};
 async function refresh(){if(!token||busy||document.hidden||$('dlg').open)return;const v=rev;try{const d=await api('data');if(v===rev&&!busy){D=d;show()}}catch(e){if(!ready&&e.kod!=='masuk')$('state').textContent='Rekod belum dapat dicapai. Semak sambungan internet, kemudian muat semula halaman.'}}
+$('boxW').hidden=!!window.claude?.use;$('autoWa').checked=ls('autowa')!=='0';$('autoWa').onchange=e=>ls('autowa',e.target.checked?'1':'0');
 async function boot(){
   if(!/^https?:\/\//.test(typeof API_URL==='string'?API_URL:'')){$('state').textContent='Aplikasi belum disambung. Tampal URL Web app dalam fail config.js.';return}
   token?refresh():login();setInterval(refresh,60000);document.addEventListener('visibilitychange',refresh)}
@@ -208,43 +208,48 @@ $('mec').onclick=()=>{api('keluar').catch(()=>{});token='';ls('token',null);loca
 /* ---------- Borang ---------- */
 $('kats').insertAdjacentHTML('beforeend',KAT.map(([k,t])=>`<label class="opt"><input type="radio" name="kat" id="k${k}" value="${k}"><span>${t}</span><b id="${k==='L'?'rL2':'r'+k}"></b></label>`).join(''));
 const setKat=k=>{kat=k||'';document.querySelectorAll('[name=kat]').forEach(e=>e.checked=e.value===kat)};
-const setStat=v=>{$('stB').checked=v==='Baru';$('stL').checked=v==='Lama';$('amaunK').value=v?rmv(v==='Baru'?S.baru:S.lama):''};
+const setStat=v=>{$('stB').checked=v==='Baru';$('stL').checked=v==='Lama';if(v!=='Lama')$('batik').checked=false};
 // Murid baru tahun lepas menjadi murid lama tahun ini
 const statOf=m=>m.status==='Baru'&&m.stahun&&m.stahun<+$('tahun').value?'Lama':m.status||'';
-function fill(m){$('nama').value=m.nama;$('kelas').value=m.kelas||'';$('dorm').value=m.dorm||'';$('penjaga').value=m.penjaga||'';$('tel').value=showTel(m.tel);setStat(statOf(m));setKat(m.yma)}
+function fill(m){$('nama').value=m.nama;$('kelas').value=m.kelas||'';$('dorm').value=m.dorm||'';$('penjaga').value=m.penjaga||'';$('tel').value=showTel(m.tel);setStat(statOf(m));setKat(m.yma);
+  // Sambung pilihan daripada resit terakhir murid ini pada tahun yang sama
+  const L=R.filter(r=>!r.batal&&r.nama===m.nama&&r.tahun===+$('tahun').value),a=L.find(r=>r.perlu),b=L.find(r=>r.makan?.kat==='L'&&r.makan.patut);
+  $('batik').checked=!!a?.perlu.batik&&stat()==='Lama';if(b&&!m.yma){setKat('L');$('lainA').value=rmv(b.makan.patut)}}
 $('dorm').innerHTML='<option value="">Pilih dorm</option>'+[['Aspura',['Inspira','Wijaya','Nexus','Sinergi']],['Aspuri',['Villa Camelia','Villa Lavendar','Villa Aurora','Freesia']]].map(([g,a])=>`<optgroup label="${g}">${a.map(x=>`<option>${x}</option>`).join('')}</optgroup>`).join('');
-$('months').innerHTML=BLN.map((b,i)=>`<button type="button" data-m="${i+1}" aria-pressed="false" aria-label="${b}">${b.slice(0,3)}</button>`).join('');
-const paintM=()=>$('months').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',bulan.has(+b.dataset.m)));
 {const d=new Date;$('tahun').value=d.getFullYear()+(d.getMonth()>=10?1:0)}
 $('tarikh').value=today();
-function meal(b){const L=kat==='L',terus=L&&$('lainU').value==='jum',kadar=L?sen($('lainA').value):rate(kat),h=+$('hari').value,hari=kat==='0'||terus||!Number.isInteger(h)||h<1?0:h;
-  return{bulan:b,kat,kadar:terus?0:kadar,hari,jum:terus?kadar:kadar*hari}}
-function form(){const m=$('adaM').checked,k=$('adaK').checked,b=[...bulan].sort((a,c)=>a-c);
-  const r={tahun:+$('tahun').value,tarikh:$('tarikh').value,nama:key($('nama').value),kelas:$('kelas').value.trim(),dorm:$('dorm').value,penjaga:$('penjaga').value.trim(),tel:phone($('tel').value),status:stat(),
-    makan:m?meal(b):null,perlu:k?{butir:$('butir').value.trim(),amaun:sen($('amaunK').value)}:null,cara:$('cara').value,ruj:$('ruj').value.trim(),oleh:$('oleh').value};
+const mk=r=>r.makan?r.makan.bayar??r.makan.jum??0:0,kp=r=>r.perlu?r.perlu.bayar??r.perlu.amaun??0:0,total=r=>mk(r)+kp(r);
+// Baki = yuran setahun - bayaran resit sah terdahulu - bayaran kali ini
+function kira(r,L){const p=r.nama?L.filter(x=>!x.batal&&x.nama===r.nama&&x.tahun===r.tahun):[];
+  for(const[k,f]of[['makan',mk],['perlu',kp]])if(r[k]){const o=r[k];o.dulu=p.reduce((a,x)=>a+f(x),0);o.baki=Math.max(0,o.patut-o.dulu-o.bayar)}
   r.jumlah=total(r);return r}
-const mk=r=>r.makan?r.makan.jum??r.makan.bulan.length*r.makan.kadar:0,kp=r=>r.perlu?r.perlu.amaun:0,total=r=>mk(r)+kp(r);
-function items(r){const o=[];if(r.makan)o.push(['Yuran makan asrama',(r.makan.bulan.map(b=>BLN[b-1]).join(', ')||'Pilih bulan')+' '+r.tahun+(r.makan.kat==='0'?' (dikecualikan)':r.makan.hari&&r.makan.kadar?` (${r.makan.hari} hari × ${rm(r.makan.kadar)})`:''),mk(r)]);
-  if(r.perlu)o.push(['Yuran keperluan asrama',[r.perlu.butir,'Tahun '+r.tahun].filter(Boolean).join(', '),kp(r)]);return o}
-function live(){const r=form();$('boxL').hidden=kat!=='L';$('boxH').hidden=kat==='0'||(kat==='L'&&$('lainU').value==='jum');$('rL').textContent=rm(S.lama);$('rB').textContent=rm(S.baru);$('r0').textContent='Percuma';$('r1').textContent=rm(S.y1)+' sehari';$('r2').textContent=rm(S.y2)+' sehari';$('rL2').textContent='Isi sendiri';$('boxM').hidden=!r.makan;$('boxM').style.display=r.makan?'grid':'';$('boxK').hidden=!r.perlu;$('sum').textContent=rm(r.jumlah);
-  const past=r.nama?R.filter(x=>!x.batal&&x.nama===r.nama&&x.tahun===r.tahun):[],w=[];
-  if(r.makan){const p=past.filter(x=>x.makan?.bulan.some(b=>bulan.has(b)));if(p.length)w.push('Yuran makan bulan ini sudah ada resit: '+p.map(x=>x.no).join(', ')+'.')}
-  if(r.perlu){const p=past.filter(x=>x.perlu);if(p.length)w.push('Yuran keperluan tahun ini sudah ada resit: '+p.map(x=>x.no).join(', ')+'.')}
-  $('dup').hidden=!w.length||!!shown;$('dup').textContent=w.join(' ');draw()}
+const tunggak=o=>Math.max(0,o.patut-o.dulu);
+function form(){const m=$('adaM').checked,k=$('adaK').checked,st=stat(),bt=k&&st==='Lama'&&$('batik').checked;
+  const r={tahun:+$('tahun').value,tarikh:$('tarikh').value,nama:key($('nama').value),kelas:$('kelas').value.trim(),dorm:$('dorm').value,penjaga:$('penjaga').value.trim(),tel:phone($('tel').value),status:st,
+    makan:m?{kat,patut:kat==='L'?sen($('lainA').value):rate(kat),bayar:kat==='0'?0:sen($('bayarM').value)}:null,perlu:k?{butir:$('butir').value.trim(),batik:bt?S.batik:0,patut:st?(st==='Baru'?S.baru:S.lama)-(bt?S.batik:0):0,bayar:sen($('amaunK').value)}:null,cara:$('cara').value,ruj:$('ruj').value.trim(),oleh:$('oleh').value};
+  return kira(r,R)}
+function items(r){const o=[],rows=(x,nama)=>[[nama+' '+r.tahun,rm(x.patut+(x.batik||0))],x.batik&&['Tolak baju batik','- '+rm(x.batik)],x.dulu&&['Bayaran terdahulu',rm(x.dulu)],x.baki?['Baki perlu dibayar',rm(x.baki),1]:['Bayaran penuh','Tiada baki',1]].filter(Boolean);
+  if(r.makan){const m=r.makan;o.push(['Yuran makan asrama',m.patut===undefined?[['Tahun '+r.tahun,'']]:m.kat==='0'?[['Percuma','Tiada baki',1]]:m.patut?rows(m,'Yuran tahun'):[['Pilih kategori pendapatan','']],mk(r)])}
+  if(r.perlu){const k=r.perlu;o.push(['Yuran keperluan asrama',[k.butir&&[k.butir,''],...(k.patut===undefined?[['Tahun '+r.tahun,'']]:k.patut?rows(k,'Yuran tahun'):[['Pilih status murid','']])].filter(Boolean),kp(r)])}return o}
+const bakiAll=r=>(r.makan?.baki||0)+(r.perlu?.baki||0);
+const info=(o,t)=>o.bayar>tunggak(o)?`Melebihi baki. Baki sekarang ${rm(tunggak(o))}.`:(o.dulu?`Sudah dibayar ${rm(o.dulu)}. `:'')+(!tunggak(o)?'Yuran ini sudah dibayar penuh.':o.baki?`Baki ${o.bayar?'selepas bayaran ini':'perlu dibayar'}: ${rm(o.baki)}`:'Bayaran penuh');
+function live(){const r=form();$('boxL').hidden=kat!=='L';$('payM').hidden=kat==='0';$('boxB').hidden=!$('stL').checked;$('rBt').textContent='- '+rm(S.batik);$('rL').textContent=rm(S.lama);$('rB').textContent=rm(S.baru);$('r0').textContent='Percuma';$('r1').textContent=rm(S.m1);$('r2').textContent=rm(S.m2);$('rL2').textContent='Isi sendiri';$('boxM').hidden=!r.makan;$('boxM').style.display=r.makan?'grid':'';$('boxK').hidden=!r.perlu;$('infoM').textContent=!r.makan?'':kat==='0'?'Percuma. Tiada baki.':r.makan.patut?info(r.makan):'';$('infoK').textContent=!r.perlu?'':r.perlu.patut?info(r.perlu):'Pilih status murid dahulu.';$('fullM').disabled=!(r.makan&&tunggak(r.makan));$('fullK').disabled=!(r.perlu&&tunggak(r.perlu));$('sum').textContent=rm(r.jumlah);
+  draw()}
 function touch(){shown=null;$('ferr').hidden=true;live()}
+$('fullM').onclick=()=>{$('bayarM').value=rmv(tunggak(form().makan));touch()};$('fullK').onclick=()=>{$('amaunK').value=rmv(tunggak(form().perlu));touch()};
 $('f').addEventListener('input',e=>{if(e.target.id==='nama'){const m=M.find(x=>x.nama===key(e.target.value));if(m)fill(m)}if(e.target.name==='status')setStat(e.target.value);if(e.target.name==='kat')kat=e.target.value;touch()});
-$('months').onclick=e=>{const m=+e.target.dataset.m;if(!m)return;bulan.has(m)?bulan.delete(m):bulan.add(m);paintM();touch()};
 function check(r){
   if(!r.nama)return['nama','Isi nama murid.'];
   if(!r.status)return['stL','Pilih status murid: lama atau baru.'];
   if(r.tel===null)return['tel','No. WhatsApp tidak sah. Contoh: 0123456789.'];
   if(!(r.tahun>=2020&&r.tahun<=2100))return['tahun','Semak tahun yuran.'];
   if(!r.makan&&!r.perlu)return['adaM','Pilih sekurang-kurangnya satu jenis yuran.'];
-  if(r.makan&&!r.makan.bulan.length)return['months','Pilih bulan yuran makan yang dibayar.'];
   if(r.makan&&!kat)return['k0','Pilih kategori pendapatan untuk yuran makan.'];
-  if(kat==='L'&&r.makan&&!sen($('lainA').value))return['lainA','Isi amaun yuran makan, contoh 2.00.'];
-  if(r.makan&&!$('boxH').hidden&&!r.makan.hari)return['hari','Isi jumlah hari yuran makan yang dibayar.'];
-  if(r.perlu&&!r.perlu.amaun)return['amaunK','Isi amaun yuran keperluan, contoh 50.00.'];
+  if(r.makan&&!r.makan.patut&&kat==='L')return['lainA','Isi jumlah yuran makan setahun, contoh 100.00.'];
+  for(const[o,id,n]of[[kat!=='0'&&r.makan,'bayarM','makan'],[r.perlu,'amaunK','keperluan']])if(o){
+    if(!tunggak(o))return[id,'Yuran '+n+' murid ini sudah dibayar penuh. Buang tanda pada yuran '+n+'.'];
+    if(!o.bayar)return[id,'Isi jumlah yuran '+n+' yang dibayar, contoh 50.00.'];
+    if(o.bayar>tunggak(o))return[id,'Bayaran yuran '+n+' melebihi baki '+rm(tunggak(o))+'.']}
   if(!r.jumlah)return['adaK','Murid ini dikecualikan yuran makan, jadi tiada bayaran untuk diresitkan. Tanda yuran keperluan jika dibayar.'];
   if(!r.tarikh)return['tarikh','Isi tarikh terima.']}
 function studentDoc(r){const o=M.find(m=>m.nama===r.nama),d={nama:r.nama,kelas:r.kelas||o?.kelas||'',dorm:r.dorm||o?.dorm||'',penjaga:r.penjaga||o?.penjaga||'',tel:r.tel||o?.tel||'',status:r.status||o?.status||'',stahun:(r.status?r.tahun:o?.stahun)||'',yma:(r.makan&&r.makan.kat!=='L'?r.makan.kat:o?.yma)||''};
@@ -252,13 +257,14 @@ function studentDoc(r){const o=M.find(m=>m.nama===r.nama),d={nama:r.nama,kelas:r
   return{...d,id:o?.id||'m'+Date.now().toString(36)+Math.random().toString(36).slice(2,7)}}
 async function saveStudent(r){const d=studentDoc(r);if(d)await store.many([d])}
 $('f').onsubmit=async e=>{e.preventDefault();if(!ready||busy)return;let r=form();const bad=check(r);
-  if(bad){$('ferr').textContent=bad[1];$('ferr').hidden=false;(bad[0]==='months'?$('months').firstChild:$(bad[0])).focus();return}
+  if(bad){$('ferr').textContent=bad[1];$('ferr').hidden=false;$(bad[0]).focus();return}
   busy=true;$('go').disabled=true;$('go').textContent='Sedang menjana…';
-  try{const r0=r;r=await store.issue(r0);
-    shown=r;for(const i of['nama','kelas','dorm','penjaga','tel','butir','ruj','lainA'])$(i).value='';setStat('');setKat('');$('tarikh').value=today();
+  let w=null;if($('autoWa').checked&&!$('boxW').hidden&&r.tel){w=window.open('','_blank');try{w.document.body.textContent='Sedang menjana resit. WhatsApp akan dibuka sebentar lagi.'}catch{}}
+  try{const r0=r;r=await store.issue(r0);if(w&&!w.closed){try{w.opener=null}catch{}w.location.replace(waUrl(r));mark(r.no)}
+    shown=r;for(const i of['nama','kelas','dorm','penjaga','tel','butir','ruj','lainA','bayarM','amaunK'])$(i).value='';setStat('');setKat('');$('tarikh').value=today();
     live();if(innerWidth<=760)$('copy').scrollIntoView();$('ct').focus({preventScroll:true});
     saveStudent(r).catch(()=>toast('Resit selamat disimpan, tetapi maklumat murid tidak.'))
-  }catch(x){oops(x)}
+  }catch(x){w?.close();oops(x)}
   busy=false;$('go').disabled=!ready;$('go').textContent='Jana resit'};
 
 /* ---------- Resit ---------- */
@@ -274,9 +280,11 @@ function paint(cv,r){const W=1080,P=70,x=cv.getContext('2d'),INK='#17215e',RED='
     const kv=(k,v)=>{if(!v)return;font(400,29);T(k,P,y);font(600,32);para(v,P+270,W-2*P-270,42);y+=10};
     kv('Tarikh',tkh(r.tarikh));kv('Nama murid',r.nama||'–');kv('Kelas',r.kelas);kv('Status',r.status&&'Murid '+r.status.toLowerCase());kv('Dorm',r.dorm);kv('Penjaga',r.penjaga);
     y+=6;line(y);y+=54;
-    for(const[a,b,c]of items(r)){font(700,34);T(a,P,y);T(rm(c),W-P,y,'right');y+=42;font(400,28);para(b,P,W-2*P-230,38);y+=24}
+    for(const[a,b,c]of items(r)){font(700,34);T(a,P,y);T(rm(c),W-P,y,'right');y+=44;
+      for(const[k,v,q]of b){x.fillStyle=q&&/^Baki/.test(k)?RED:INK;font(q?700:400,28);T(v,W-P,y,'right');para(k,P,W-2*P-300,38)}x.fillStyle=INK;y+=26}
     if(on){x.fillStyle='#f9bccb';x.fillRect(P,y,W-2*P,104);x.fillStyle=INK}
-    font(800,40);T('Jumlah',P+26,y+66);font(800,50);T(rm(r.jumlah),W-P-26,y+69,'right');y+=152;
+    font(800,40);T('Jumlah dibayar',P+26,y+66);font(800,50);T(rm(r.jumlah),W-P-26,y+69,'right');y+=152;
+    if(items(r).length>1&&items(r).every(i=>i[1].some(l=>l[2]))){font(700,32);T('Jumlah baki',P,y);T(bakiAll(r)?rm(bakiAll(r)):'Tiada, bayaran penuh',W-P,y,'right');y+=50}
     if(r.jumlah){font(500,29);para(words(r.jumlah),P,W-2*P,40);y+=14}
     kv('Cara bayaran',r.cara+(r.ruj?' (Ruj: '+r.ruj+')':''));kv('Diterima oleh',r.oleh);
     if(r.batal)kv('Sebab batal',r.batal);
@@ -286,7 +294,7 @@ function paint(cv,r){const W=1080,P=70,x=cv.getContext('2d'),INK='#17215e',RED='
   if(r.batal){x.save();x.translate(W/2,h/2);x.rotate(-.35);x.globalAlpha=.75;x.strokeStyle=x.fillStyle=RED;x.lineWidth=12;x.strokeRect(-280,-95,560,190);x.font=`800 130px ${F}`;x.textAlign='center';x.fillText('BATAL',0,47);x.restore()}
   cv.setAttribute('aria-label',msg(r))}
 function msg(r){return[(r.batal?'*RESIT DIBATALKAN*':'*RESIT BAYARAN ASRAMA*'),S.nama,'',`Assalamualaikum dan salam sejahtera${r.penjaga?', '+r.penjaga:''}.`,r.batal?'Resit berikut telah dibatalkan:':'Bayaran berikut telah diterima. Terima kasih.','',
-  'No. resit: '+(r.no||'belum dijana'),'Tarikh: '+tkh(r.tarikh),'Murid: '+r.nama+(r.kelas?' ('+r.kelas+')':''),'',...items(r).flatMap(([a,b,c])=>['• '+a+': '+rm(c),'   '+b]),'','*Jumlah: '+rm(r.jumlah)+'*','Cara bayaran: '+r.cara+(r.ruj?' (Ruj: '+r.ruj+')':''),...(r.batal?['Sebab batal: '+r.batal]:[]),'Diterima oleh: '+r.oleh].join('\n')}
+  'No. resit: '+(r.no||'belum dijana'),'Tarikh: '+tkh(r.tarikh),'Murid: '+r.nama+(r.kelas?' ('+r.kelas+')':''),'',...items(r).flatMap(([a,b,c])=>['• '+a+': '+rm(c),...b.map(([k,v,q])=>{const t=v?k+': '+v:k;return'   '+(q?'*'+(k==='Bayaran penuh'?k:t)+'*':t)})]),'','*Jumlah dibayar: '+rm(r.jumlah)+'*',...(items(r).length>1&&bakiAll(r)?['*Jumlah baki: '+rm(bakiAll(r))+'*']:[]),'Cara bayaran: '+r.cara+(r.ruj?' (Ruj: '+r.ruj+')':''),...(r.batal?['Sebab batal: '+r.batal]:[]),'Diterima oleh: '+r.oleh].join('\n')}
 const waUrl=r=>'https://wa.me/'+(r.tel||'')+'?text='+encodeURIComponent(msg(r));
 function draw(){const r=shown||form();$('ct').textContent=shown?(shown.batal?'Resit '+shown.no+' dibatalkan':'Resit '+shown.no+' sudah disimpan'):'Pratonton resit';
   $('acts').hidden=!shown;if(shown)$('wa').href=waUrl(shown);paint($('c'),r)}
@@ -309,7 +317,7 @@ function records(){const ms=[...new Set(R.map(r=>r.tarikh.slice(0,7)))].sort().r
   const L=pick(),A=L.filter(r=>!r.batal),j=$('fj').value,sm=A.reduce((a,r)=>a+mk(r),0),sk=A.reduce((a,r)=>a+kp(r),0);
   $('stats').innerHTML=[j!=='k'&&['Yuran makan',sm],j!=='m'&&['Yuran keperluan',sk],!j&&['Jumlah kutipan',sm+sk]].filter(Boolean).map(([a,b])=>`<div>${a}<b>${rm(b)}</b></div>`).join('');
   $('cnt').textContent=A.length+' resit sah'+(L.length-A.length?', '+(L.length-A.length)+' dibatalkan':'');
-  $('list').innerHTML=L.slice(0,lim).map(r=>`<div class="item ${r.batal?'void':''}"><div><b>${esc(r.nama)}</b><br><span class="no">${esc(r.no)}</span> <span class="muted">${esc([tkh(r.tarikh),r.kelas,r.status&&'murid '+r.status.toLowerCase(),items(r).map(i=>i[0].replace(' asrama','')).join(' + ')].filter(Boolean).join(', '))}</span><br><span class="muted">${r.batal?'Dibatalkan: '+esc(r.batal):r.wa?'WhatsApp sudah dibuka':'Belum dihantar'}. Diterima oleh ${esc(r.oleh)}${r.jana&&r.jana!==r.oleh?', dijana oleh '+esc(r.jana):''}</span></div><div class="amt">${rm(r.jumlah)}</div><div class="row"><button data-v="${esc(r.no)}">Lihat</button><a class="btn" data-w="${esc(r.no)}" href="${esc(waUrl(r))}" target="_blank" rel="noopener">WhatsApp</a>${r.batal?'':`<button data-b="${esc(r.no)}">Batalkan</button>`}</div></div>`).join('')||`<p>${R.length?'Tiada resit yang sepadan dengan carian.':'Belum ada resit. Resit pertama akan muncul di sini selepas dijana.'}</p>`;
+  $('list').innerHTML=L.slice(0,lim).map(r=>`<div class="item ${r.batal?'void':''}"><div><b>${esc(r.nama)}</b><br><span class="no">${esc(r.no)}</span> <span class="muted">${esc([tkh(r.tarikh),r.kelas,r.status&&'murid '+r.status.toLowerCase(),items(r).map(i=>i[0].replace(' asrama','')).join(' + ')].filter(Boolean).join(', '))}</span><br><span class="muted">${r.batal?'Dibatalkan: '+esc(r.batal):r.wa?'WhatsApp sudah dibuka':'Belum dihantar'}.${r.batal?'':bakiAll(r)?' Baki selepas resit ini '+rm(bakiAll(r))+'.':' Bayaran penuh.'} Diterima oleh ${esc(r.oleh)}${r.jana&&r.jana!==r.oleh?', dijana oleh '+esc(r.jana):''}</span></div><div class="amt">${rm(r.jumlah)}</div><div class="row"><button data-v="${esc(r.no)}">Lihat</button><a class="btn" data-w="${esc(r.no)}" href="${esc(waUrl(r))}" target="_blank" rel="noopener">WhatsApp</a>${r.batal?'':`<button data-b="${esc(r.no)}">Batalkan</button>`}</div></div>`).join('')||`<p>${R.length?'Tiada resit yang sepadan dengan carian.':'Belum ada resit. Resit pertama akan muncul di sini selepas dijana.'}</p>`;
   $('more').hidden=L.length<=lim}
 for(const i of['q','fb','fs2','fj'])$(i).addEventListener('input',()=>{lim=60;records()});
 $('more').onclick=()=>{lim+=60;records()};
@@ -319,7 +327,7 @@ function ask(t,p,y,why,fn){$('dt').textContent=t;$('dp').textContent=p;$('dy').t
   $('dy').onclick=async()=>{const s=$('dr').value.trim();if(why&&!s){$('de').hidden=false;return}$('dlg').close();try{await fn(s)}catch(x){oops(x)}}}
 $('dr').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('dy').click()}};
 $('csv').onclick=()=>{const c=v=>{v=String(v??'');if(/^[=+\-@]/.test(v))v="'"+v;return'"'+v.replace(/"/g,'""')+'"'};
-  saveFile('Rekod resit asrama.csv','\ufeff'+[['No. resit','Tarikh','Nama murid','Status murid','Kelas','Dorm','Penjaga','Telefon','Tahun yuran','Bulan makan','Hari makan','Kadar sehari (RM)','Yuran makan (RM)','Yuran keperluan (RM)','Jumlah (RM)','Cara','Rujukan','Diterima oleh','Dijana oleh','Resit'],...pick().map(r=>[r.no,tkh(r.tarikh),r.nama,r.status,r.kelas,r.dorm,r.penjaga,showTel(r.tel),r.tahun,(r.makan?.bulan||[]).map(b=>BLN[b-1]).join(', '),r.makan?.hari||'',r.makan?.hari?(r.makan.kadar/100).toFixed(2):'',(mk(r)/100).toFixed(2),(kp(r)/100).toFixed(2),(r.jumlah/100).toFixed(2),r.cara,r.ruj,r.oleh,r.jana,r.batal?'BATAL: '+r.batal:'Sah'])].map(a=>a.map(c).join(',')).join('\r\n'))};
+  saveFile('Rekod resit asrama.csv','\ufeff'+[['No. resit','Tarikh','Nama murid','Status murid','Kelas','Dorm','Penjaga','Telefon','Tahun yuran','Yuran makan setahun (RM)','Baki makan (RM)','Baki keperluan (RM)','Yuran makan (RM)','Yuran keperluan (RM)','Jumlah (RM)','Cara','Rujukan','Diterima oleh','Dijana oleh','Resit'],...pick().map(r=>[r.no,tkh(r.tarikh),r.nama,r.status,r.kelas,r.dorm,r.penjaga,showTel(r.tel),r.tahun,...[r.makan?.patut,r.makan?.baki,r.perlu?.baki].map(v=>v===undefined?'':(v/100).toFixed(2)),(mk(r)/100).toFixed(2),(kp(r)/100).toFixed(2),(r.jumlah/100).toFixed(2),r.cara,r.ruj,r.oleh,r.jana,r.batal?'BATAL: '+r.batal:'Sah'])].map(a=>a.map(c).join(',')).join('\r\n'))};
 
 /* ---------- Murid ---------- */
 function students(){$('senarai').innerHTML=M.map(m=>`<option value="${esc(m.nama)}">${esc(m.kelas)}</option>`).join('');const q=key($('qm').value),L=M.filter(m=>!q||key([m.nama,m.kelas,m.dorm,'murid '+(m.status||'')].join(' ')).includes(q));
@@ -338,7 +346,7 @@ $('imp').onclick=async()=>{if(!ready||busy)return;const rows=$('paste').value.sp
   busy=false;$('imp').disabled=false;$('go').disabled=!ready};
 
 /* ---------- Tetapan ---------- */
-let dirty=false;const RT=['lama','baru','y1','y2'];
+let dirty=false;const RT=['lama','baru','m1','m2','batik'];
 function settings(){$('hs').textContent=S.nama;
   if(!dirty){for(const k of['nama','alamat','awal','nota'])$('s_'+k).value=S[k];for(const k of RT)$('s_'+k).value=rmv(S[k]);}$('s_oleh').textContent=S.oleh.join(', ');
   const o=$('oleh').value;$('oleh').innerHTML=S.oleh.map(n=>`<option>${esc(n)}</option>`).join('');if(S.oleh.includes(o))$('oleh').value=o;
@@ -354,10 +362,10 @@ function go(t){tab=t;for(const s of['jana','rekod','murid','tetapan'])$(s).hidde
 document.querySelector('nav').onclick=e=>{if(e.target.dataset.t)go(e.target.dataset.t)};
 
 /* Simpan isian yang belum dihantar apabila halaman dikemas kini */
-const IDS=['nama','kelas','dorm','penjaga','tel','tahun','stL','stB','adaM','lainA','lainU','hari','adaK','butir','amaunK','cara','ruj','tarikh','paste'],hot=window.claude?.hot;
-hot?.snapshot?.(()=>({v:IDS.map(i=>/checkbox|radio/.test($(i).type)?$(i).checked:$(i).value),b:[...bulan],kat,tab}));
-function start(d){if(d?.v){IDS.forEach((i,n)=>{/checkbox|radio/.test($(i).type)?$(i).checked=d.v[n]:$(i).value=d.v[n]});bulan=new Set(d.b);setKat(d.kat);go(d.tab||'jana')}
-  paintM();settings();records();students();boot().catch(e=>{console.error(e);$('state').textContent='Rekod tidak dapat dibuka. Muat semula halaman ini.'});
+const IDS=['nama','kelas','dorm','penjaga','tel','tahun','stL','stB','adaM','lainA','bayarM','adaK','batik','butir','amaunK','cara','ruj','tarikh','paste'],hot=window.claude?.hot;
+hot?.snapshot?.(()=>({v:IDS.map(i=>/checkbox|radio/.test($(i).type)?$(i).checked:$(i).value),kat,tab}));
+function start(d){if(d?.v){IDS.forEach((i,n)=>{/checkbox|radio/.test($(i).type)?$(i).checked=d.v[n]:$(i).value=d.v[n]});setKat(d.kat);go(d.tab||'jana')}
+  settings();records();students();boot().catch(e=>{console.error(e);$('state').textContent='Rekod tidak dapat dibuka. Muat semula halaman ini.'});
   Promise.all(['800 40px Archivo','600 40px Archivo','400 40px Archivo','700 40px "Courier Prime"'].map(f=>document.fonts.load(f))).then(draw,()=>{})}
 hot?.ready?hot.ready(start):start(hot?.data);
 }
