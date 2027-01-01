@@ -104,6 +104,10 @@ legend{font-weight:600;font-size:15px;padding:0 6px;margin-left:-6px}.opts{paddi
 .pad{display:grid;gap:18px;max-width:760px}
 dialog{border:0;border-radius:10px;padding:24px;max-width:440px;width:calc(100% - 32px);background:var(--bg);color:var(--ink)}dialog::backdrop{background:#0a0e26aa}
 dialog form{display:grid;gap:16px}
+#tally{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(150px,100%),1fr));gap:8px;margin:18px 0}
+#tally button{display:grid;justify-items:start;text-align:left;gap:2px;border-color:var(--line);font-size:15px}#tally b{font-size:22px;font-variant-numeric:tabular-nums}#tally button[aria-pressed=true]{background:var(--fill);color:var(--on)}#tally .warn b{color:var(--red)}#tally button[aria-pressed=true] b{color:inherit}
+#xr{background:var(--pink);padding:18px;margin-bottom:20px;display:grid;gap:14px}#xr ul{margin:6px 0 0;padding-left:20px}#xr .pick{display:grid;gap:4px;padding:10px 0;border-top:1px solid var(--ink)}
+summary{font-weight:700;min-height:44px;cursor:pointer;padding:10px 0}details>*+*{margin-top:14px}
 #toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--fill);color:var(--on);padding:12px 18px;border-radius:6px;font-weight:600;max-width:calc(100% - 32px);z-index:9}
 </style>
 <section id="rekod" class="wrap" hidden>
@@ -113,15 +117,18 @@ dialog form{display:grid;gap:16px}
 <div id="list" style="margin-top:14px"></div><button id="more" hidden>Tunjuk lagi</button>
 </section>
 <section id="murid" class="wrap" hidden>
-<div class="pad"><h2>Tambah ramai murid sekali gus</h2>
+<div class="row"><h2 style="flex:1">Murid dan dorm</h2><button class="main" id="madd">Tambah murid</button><button id="xbtn">Semak fail senarai dorm</button><input type="file" id="xfile" accept=".xlsx,.xls,.csv" multiple hidden></div>
+<div id="tally" role="group" aria-label="Tapis ikut dorm"></div>
+<div id="xr" hidden></div>
+<label>Cari murid<input id="qm" type="search" placeholder="Nama, kelas atau dorm"></label>
+<div id="mlist" style="margin-top:18px"></div>
+<details class="pad" style="margin-top:28px"><summary>Tambah ramai murid dengan tampal</summary>
 <p>Salin enam lajur dari Excel atau Google Sheets mengikut turutan ini, kemudian tampal: nama, kelas, dorm, nama penjaga, no. telefon, status (baru atau lama).</p>
 <label>Senarai murid<textarea id="paste" rows="5"></textarea></label>
-<div class="row"><button class="main" id="imp">Tambah ke senarai</button><span id="impn" class="muted" role="status"></span></div>
-<p class="muted">Murid baharu juga disimpan sendiri setiap kali resit dijana.</p>
-<label>Cari murid<input id="qm" type="search"></label></div>
-<div id="mlist" style="margin-top:18px"></div>
+<div class="row"><button class="main" id="imp">Tambah ke senarai</button><span id="impn" class="muted" role="status"></span></div></details>
 </section>
 <section id="tetapan" class="wrap" hidden>
+<div class="pad" style="margin-bottom:36px"><h2>Senarai dorm</h2><div id="dlist"></div><div><button type="button" id="dadd">Tambah dorm</button></div></div>
 <form id="fs" class="pad"><h2>Tetapan resit</h2>
 <label>Nama pada kepala resit<input id="s_nama"></label><label>Baris kedua (alamat atau kod sekolah)<input id="s_alamat"></label>
 <div class="g2"><label>Awalan no. resit<input id="s_awal" maxlength="8"></label></div>
@@ -133,6 +140,12 @@ dialog form{display:grid;gap:16px}
 </section>
 </main>
 <dialog id="dlg"><form method="dialog"><h2 id="dt"></h2><p id="dp"></p><label id="dl">Sebab dibatalkan<input id="dr"></label><p id="de" class="err" hidden>Sila tulis sebab.</p><div class="row"><button type="button" class="main" id="dy"></button><button value="x">Tidak jadi</button></div></form></dialog>
+<dialog id="md"><form id="mf"><h2 id="mt"></h2><label>Nama murid<input id="mn"></label><p id="mk" class="muted" hidden>Nama dikunci kerana murid ini sudah ada resit.</p>
+<div class="g2"><label>Tingkatan / kelas<input id="mkl"></label><label>Dorm<select id="mdorm"></select></label></div>
+<div class="g2"><label>Status murid<select id="mst"><option value="">Belum pasti<option>Lama<option>Baru</select></label><label>No. WhatsApp penjaga<input id="mtel" type="tel"></label></div><label>Nama penjaga<input id="mpj"></label>
+<p id="me2" class="err" role="alert" hidden></p><div class="row"><button class="main">Simpan</button><button type="button" data-x="md">Batal</button></div></form></dialog>
+<dialog id="dd"><form id="df"><h2 id="ddt"></h2><div class="g2"><label>Blok<select id="dblok"><option>Aspura<option>Aspuri</select></label><label>No. dorm<input id="dno" inputmode="numeric"></label></div><label>Nama dorm<input id="dnm"></label><label>Kapasiti<input id="dkap" type="number" inputmode="numeric" min="0" max="500"></label>
+<p id="de2" class="err" role="alert" hidden></p><div class="row"><button class="main">Simpan dorm</button><button type="button" data-x="dd">Batal</button></div></form></dialog>
 <dialog id="who"><form id="fl"><h2>Log masuk warden</h2><label>Nama<input id="ln" autocomplete="username" placeholder="Seperti dalam helaian Warden"></label><label>PIN<input id="lp" type="password" inputmode="numeric" autocomplete="current-password"></label><p id="le" class="err" role="alert" hidden></p><button class="main" id="lb">Log masuk</button></form></dialog>
 <div id="toast" role="status" hidden></div>
 
@@ -162,7 +175,7 @@ function kata(n){const A=['','satu','dua','tiga','empat','lima','enam','tujuh','
 function words(s){const r=s/100|0,c=s%100;return'Ringgit Malaysia '+[r?kata(r):'',c?(r?'dan ':'')+kata(c)+' sen':''].filter(Boolean).join(' ')+' sahaja'}
 
 let R=[],M=[],S={nama:'Asrama SMK Bagan Terap (ASBARA)',alamat:'Kod sekolah: BEA6044',awal:'ASB',lama:13000,baru:22000,m1:25000,m2:75000,batik:3500,oleh:[],nota:'Resit ini dijana secara digital. Sila simpan sebagai rujukan.'};
-let W=[],uid=null,kat='';
+let DM=[],fd='*',W=[],uid=null,kat='';
 const KAT=[['0','RM1,169 ke bawah (atau RM310 per kapita)'],['1','RM1,170 – RM4,999'],['2','RM5,000 ke atas'],['L','Tiada dalam senarai']];
 const rate=k=>k==='1'?S.m1:k==='2'?S.m2:0,stat=()=>$('stB').checked?'Baru':$('stL').checked?'Lama':'';
 let downloads=null,ready=false,shown=null,lim=60,tab='jana',busy=false;
@@ -178,14 +191,15 @@ async function api(buat,o={}){let j;const c=new AbortController,t=setTimeout(()=
   if(!j.ok){const e=Object.assign(new Error(j.mesej),{kod:j.kod});if(j.kod==='masuk'){token='';ls('token',null);login('Sesi tamat. Log masuk semula untuk sambung.')}throw e}
   return j.data}
 function show(){R=D.resit.sort((a,b)=>String(b.cipta).localeCompare(String(a.cipta)));M=D.murid.map(m=>({...m,tel:phone(m.tel)||''})).sort((a,b)=>a.nama.localeCompare(b.nama));
-  S={...S,...D.tetapan,oleh:D.warden};uid=D.saya;W=[{id:D.saya,nama:D.saya}];if(shown)shown=R.find(r=>r.no===shown.no)||shown;
-  ready=D.versi===2;$('go').disabled=busy||!ready;$('state').hidden=ready;if(!ready)$('state').textContent='Kod Apps Script masih versi lama. Tampal kod baharu, kemudian Deploy > Manage deployments > Edit > New version > Deploy.';settings();students();records()}
+  S={...S,...D.tetapan,oleh:D.warden};DM=D.dorm||[];uid=D.saya;W=[{id:D.saya,nama:D.saya}];if(shown)shown=R.find(r=>r.no===shown.no)||shown;
+  ready=D.versi>=3;$('go').disabled=busy||!ready;$('state').hidden=ready;if(!ready)$('state').textContent='Kod Apps Script masih versi lama. Tampal kod baharu, kemudian Deploy > Manage deployments > Edit > New version > Deploy.';dorms();settings();students();records()}
 const setR=r=>{rev++;D.resit=[r,...D.resit.filter(x=>x.no!==r.no)];show();return r},setM=m=>{rev++;D.murid=m;show()};
 const store={
   // ID permintaan kekal sama jika dicuba semula, supaya resit tidak terjana dua kali
   async issue(r){const k=JSON.stringify(r);if(k!==reqKey){reqKey=k;reqId=Date.now().toString(36)+Math.random().toString(36).slice(2)}const x=await api('resit',{id:reqId,resit:r});reqKey='';return setR(x)},
   async patch(c,no,d){return setR(await api(d.batal?'batal':'wa',{no,sebab:d.batal}))},
   async many(l){setM(await api('murid',{senarai:l}))},async del(c,id){setM(await api('padam',{id}))},
+  async dorm(d){const x=await api('dorm',{dorm:d});rev++;D.dorm=x;show()},async buangDorm(nama){const x=await api('buangDorm',{nama});rev++;D.dorm=x;show()},
   async put(c,id,d){rev++;D.tetapan=await api('tetapan',{nilai:d});rev++;show()}};
 function login(t){$('le').textContent=t||'';$('le').hidden=!t;$('ln').value=$('ln').value||ls('nama');$('lp').value='';if(!$('who').open)$('who').showModal();$($('ln').value?'lp':'ln').focus()}
 $('who').oncancel=e=>e.preventDefault();
@@ -193,7 +207,7 @@ $('fl').onsubmit=async e=>{e.preventDefault();const b=$('lb');if(b.disabled)retu
   try{const x=await api('masuk',{nama:$('ln').value,pin:$('lp').value});token=x.token;ls('token',token);ls('nama',x.semua.saya);D=x.semua;rev++;whoami.n='';show();$('who').close()}
   catch(x){$('le').textContent=x.kod?x.message:'Pelayan tidak dapat dihubungi. Semak internet dan URL dalam config.js.';$('le').hidden=false}
   b.disabled=false;b.textContent='Log masuk'};
-async function refresh(){if(!token||busy||document.hidden||$('dlg').open)return;const v=rev;try{const d=await api('data');if(v===rev&&!busy){D=d;show()}}catch(e){if(!ready&&e.kod!=='masuk')$('state').textContent='Rekod belum dapat dicapai. Semak sambungan internet, kemudian muat semula halaman.'}}
+async function refresh(){if(!token||busy||document.hidden||document.querySelector('dialog[open]'))return;const v=rev;try{const d=await api('data');if(v===rev&&!busy){D=d;show()}}catch(e){if(!ready&&e.kod!=='masuk')$('state').textContent='Rekod belum dapat dicapai. Semak sambungan internet, kemudian muat semula halaman.'}}
 $('boxW').hidden=!!window.claude?.use;$('autoWa').checked=ls('autowa')!=='0';$('autoWa').onchange=e=>ls('autowa',e.target.checked?'1':'0');
 async function boot(){
   if(!/^https?:\/\//.test(typeof API_URL==='string'?API_URL:'')){$('state').textContent='Aplikasi belum disambung. Tampal URL Web app dalam fail config.js.';return}
@@ -211,11 +225,23 @@ const setKat=k=>{kat=k||'';document.querySelectorAll('[name=kat]').forEach(e=>e.
 const setStat=v=>{$('stB').checked=v==='Baru';$('stL').checked=v==='Lama';if(v!=='Lama')$('batik').checked=false};
 // Murid baru tahun lepas menjadi murid lama tahun ini
 const statOf=m=>m.status==='Baru'&&m.stahun&&m.stahun<+$('tahun').value?'Lama':m.status||'';
-function fill(m){$('nama').value=m.nama;$('kelas').value=m.kelas||'';$('dorm').value=m.dorm||'';$('penjaga').value=m.penjaga||'';$('tel').value=showTel(m.tel);setStat(statOf(m));setKat(m.yma);
+function fill(m){$('nama').value=m.nama;$('kelas').value=m.kelas||'';setD('dorm',m.dorm);$('penjaga').value=m.penjaga||'';$('tel').value=showTel(m.tel);setStat(statOf(m));setKat(m.yma);
   // Sambung pilihan daripada resit terakhir murid ini pada tahun yang sama
   const L=R.filter(r=>!r.batal&&r.nama===m.nama&&r.tahun===+$('tahun').value),a=L.find(r=>r.perlu),b=L.find(r=>r.makan?.kat==='L'&&r.makan.patut);
   $('batik').checked=!!a?.perlu.batik&&stat()==='Lama';if(b&&!m.yma){setKat('L');$('lainA').value=rmv(b.makan.patut)}}
-$('dorm').innerHTML='<option value="">Pilih dorm</option>'+[['Aspura',['Inspira','Wijaya','Nexus','Sinergi']],['Aspuri',['Villa Camelia','Villa Lavendar','Villa Aurora','Freesia']]].map(([g,a])=>`<optgroup label="${g}">${a.map(x=>`<option>${x}</option>`).join('')}</optgroup>`).join('');
+const dk=x=>key(x).replace(/^DORM\s*\d*\s*/,'').replace(/^VILLA\s+/,''),dLbl=d=>'Dorm '+(d.no?d.no+' ':'')+d.nama,dOf=n=>DM.find(d=>dk(d.nama)===dk(n)),dShow=n=>{const d=n&&dOf(n);return d?d.nama+(d.no?' (Dorm '+d.no+')':''):n||''};
+function setD(i,v){const e=$(i);if(v&&![...e.options].some(o=>o.value===v))e.add(new Option(v,v),1);e.value=v||''}
+function dorms(){for(const i of['dorm','mdorm']){const v=$(i).value;$(i).innerHTML='<option value="">Pilih dorm</option>'+['Aspura','Aspuri'].map(b=>`<optgroup label="${b}">${DM.filter(d=>d.blok===b).map(d=>`<option value="${esc(d.nama)}">${esc(dLbl(d))}</option>`).join('')}</optgroup>`).join('')+'<option value="+">+ Tambah dorm baharu</option>';setD(i,v)}
+  $('dlist').innerHTML=DM.map(d=>{const n=M.filter(m=>m.dorm===d.nama).length;return`<div class="item"><div><b>${esc(dLbl(d))}</b><br><span class="muted">${esc(d.blok)}, ${n} daripada ${d.kap} murid</span></div><div class="row"><button type="button" data-u="${esc(d.nama)}">Ubah</button><button type="button" data-h="${esc(d.nama)}">Buang</button></div></div>`}).join('')}
+let dTo='';
+function dormDlg(d,to){dTo=to||'';$('ddt').textContent=d?'Ubah '+dLbl(d):'Tambah dorm';$('dblok').value=d?.blok||'Aspura';$('dno').value=d?.no||'';$('dnm').value=d?.nama||'';$('dnm').readOnly=!!d;$('dkap').value=d?d.kap:15;$('de2').hidden=true;$('dd').showModal()}
+for(const i of['dorm','mdorm'])$(i).addEventListener('input',()=>{if($(i).value==='+'){$(i).value='';dormDlg(null,i)}});
+$('dadd').onclick=()=>dormDlg();
+$('dlist').onclick=e=>{const d=e.target.dataset;if(d.u)dormDlg(dOf(d.u));if(d.h)ask('Buang '+dLbl(dOf(d.h))+'?','Dorm hanya boleh dibuang jika tiada murid di dalamnya.','Buang dorm',false,()=>store.buangDorm(d.h))};
+document.querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>$(b.dataset.x).close());
+$('df').onsubmit=async e=>{e.preventDefault();const b=e.submitter,n=$('dnm').value.trim().replace(/^dorm\s*\d*\s*/i,''),bad=t=>{$('de2').textContent=t;$('de2').hidden=false};
+  if(!n)return bad('Isi nama dorm.');if(!$('dnm').readOnly&&dOf(n))return bad('Dorm ini sudah ada.');if(!/^\d{1,3}$/.test($('dkap').value))return bad('Isi kapasiti, contoh 15.');
+  b.disabled=true;try{await store.dorm({blok:$('dblok').value,no:$('dno').value.trim(),nama:n,kap:+$('dkap').value});$('dd').close();if(dTo){setD(dTo,n);if(dTo==='dorm')touch()}toast('Dorm disimpan.')}catch(x){x.kod?bad(x.message):bad('Tidak dapat disimpan. Semak internet.')}b.disabled=false};
 {const d=new Date;$('tahun').value=d.getFullYear()+(d.getMonth()>=10?1:0)}
 $('tarikh').value=today();
 const mk=r=>r.makan?r.makan.bayar??r.makan.jum??0:0,kp=r=>r.perlu?r.perlu.bayar??r.perlu.amaun??0:0,total=r=>mk(r)+kp(r);
@@ -278,7 +304,7 @@ function paint(cv,r){const W=1080,P=70,x=cv.getContext('2d'),INK='#17215e',RED='
     y+=8;line(y,5);y+=72;font(800,50);T('Resit bayaran',P,y);
     x.fillStyle=RED;font(700,44,'"Courier Prime",monospace');T(r.no||'Belum dijana',W-P,y,'right');x.fillStyle=INK;y+=66;
     const kv=(k,v)=>{if(!v)return;font(400,29);T(k,P,y);font(600,32);para(v,P+270,W-2*P-270,42);y+=10};
-    kv('Tarikh',tkh(r.tarikh));kv('Nama murid',r.nama||'–');kv('Kelas',r.kelas);kv('Status',r.status&&'Murid '+r.status.toLowerCase());kv('Dorm',r.dorm);kv('Penjaga',r.penjaga);
+    kv('Tarikh',tkh(r.tarikh));kv('Nama murid',r.nama||'–');kv('Kelas',r.kelas);kv('Status',r.status&&'Murid '+r.status.toLowerCase());kv('Dorm',dShow(r.dorm));kv('Penjaga',r.penjaga);
     y+=6;line(y);y+=54;
     for(const[a,b,c]of items(r)){font(700,34);T(a,P,y);T(rm(c),W-P,y,'right');y+=44;
       for(const[k,v,q]of b){x.fillStyle=q&&/^Baki/.test(k)?RED:INK;font(q?700:400,28);T(v,W-P,y,'right');para(k,P,W-2*P-300,38)}x.fillStyle=INK;y+=26}
@@ -330,15 +356,62 @@ $('csv').onclick=()=>{const c=v=>{v=String(v??'');if(/^[=+\-@]/.test(v))v="'"+v;
   saveFile('Rekod resit asrama.csv','\ufeff'+[['No. resit','Tarikh','Nama murid','Status murid','Kelas','Dorm','Penjaga','Telefon','Tahun yuran','Yuran makan setahun (RM)','Baki makan (RM)','Baki keperluan (RM)','Yuran makan (RM)','Yuran keperluan (RM)','Jumlah (RM)','Cara','Rujukan','Diterima oleh','Dijana oleh','Resit'],...pick().map(r=>[r.no,tkh(r.tarikh),r.nama,r.status,r.kelas,r.dorm,r.penjaga,showTel(r.tel),r.tahun,...[r.makan?.patut,r.makan?.baki,r.perlu?.baki].map(v=>v===undefined?'':(v/100).toFixed(2)),(mk(r)/100).toFixed(2),(kp(r)/100).toFixed(2),(r.jumlah/100).toFixed(2),r.cara,r.ruj,r.oleh,r.jana,r.batal?'BATAL: '+r.batal:'Sah'])].map(a=>a.map(c).join(',')).join('\r\n'))};
 
 /* ---------- Murid ---------- */
-function students(){$('senarai').innerHTML=M.map(m=>`<option value="${esc(m.nama)}">${esc(m.kelas)}</option>`).join('');const q=key($('qm').value),L=M.filter(m=>!q||key([m.nama,m.kelas,m.dorm,'murid '+(m.status||'')].join(' ')).includes(q));
-  $('mlist').innerHTML=(M.length?`<p class="muted" style="margin-bottom:10px">${L.length} murid</p>`:'<p>Belum ada murid dalam senarai.</p>')+L.map(m=>`<div class="item"><div><b>${esc(m.nama)}</b><br><span class="muted">${esc([m.status&&'Murid '+m.status.toLowerCase(),m.kelas,m.dorm].filter(Boolean).join(', '))}</span><br><span class="muted">${esc([m.penjaga,showTel(m.tel)].filter(Boolean).join(', ')||'Maklumat penjaga belum ada')}</span></div><div class="row"><button data-r="${esc(m.id)}">Buat resit</button><button data-d="${esc(m.id)}">Padam</button></div></div>`).join('')}
+function students(){$('senarai').innerHTML=M.map(m=>`<option value="${esc(m.nama)}">${esc(m.kelas)}</option>`).join('');const q=key($('qm').value),L=M.filter(m=>(fd==='*'||(m.dorm||'')===fd)&&(!q||key([m.nama,m.kelas,m.dorm,'murid '+(m.status||'')].join(' ')).includes(q)));
+  const cnt=n=>M.filter(m=>(m.dorm||'')===n).length,tb=(v,t,n,w)=>`<button data-f="${esc(v)}" aria-pressed="${fd===v}" class="${w?'warn':''}">${esc(t)}<b>${n}</b></button>`;
+  $('tally').innerHTML=tb('*','Semua murid',M.length)+tb('','Tiada dorm',cnt(''),cnt(''))+DM.map(d=>tb(d.nama,dLbl(d),cnt(d.nama)+' / '+d.kap,cnt(d.nama)>d.kap)).join('');
+  $('mlist').innerHTML=(M.length?`<p class="muted" style="margin-bottom:10px">${L.length} murid</p>`:'<p>Belum ada murid dalam senarai.</p>')+L.map(m=>`<div class="item"><div><b>${esc(m.nama)}</b><br><span class="muted">${esc([m.status&&'Murid '+m.status.toLowerCase(),m.kelas,dShow(m.dorm)].filter(Boolean).join(', '))}</span>${m.dorm?'':'<br><span class="err">Tiada dorm</span>'}<br><span class="muted">${esc([m.penjaga,showTel(m.tel)].filter(Boolean).join(', ')||'Maklumat penjaga belum ada')}</span></div><div class="row"><button data-r="${esc(m.id)}">Buat resit</button><button data-e="${esc(m.id)}">Ubah</button><button data-d="${esc(m.id)}">Padam</button></div></div>`).join('')}
 $('qm').oninput=students;
-$('mlist').onclick=e=>{const d=e.target.dataset;if(d.r){const m=M.find(x=>x.id===d.r);fill(m);go('jana');touch();scrollTo(0,0)}
+$('tally').onclick=e=>{const b=e.target.closest('button');if(b){fd=b.dataset.f;students()}};
+let mid=null;
+function muridDlg(m){mid=m||null;const ada=!!m&&R.some(r=>r.nama===m.nama);$('mt').textContent=m?'Ubah maklumat murid':'Tambah murid';$('mn').value=m?.nama||'';$('mn').readOnly=ada;$('mk').hidden=!ada;$('mkl').value=m?.kelas||'';setD('mdorm',m?m.dorm:fd==='*'?'':fd);$('mst').value=m?.status||'';$('mtel').value=showTel(m?.tel);$('mpj').value=m?.penjaga||'';$('me2').hidden=true;$('md').showModal()}
+$('madd').onclick=()=>muridDlg();
+const baruId=()=>'m'+Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+$('mf').onsubmit=async e=>{e.preventDefault();const b=e.submitter,n=key($('mn').value),t=phone($('mtel').value),bad=x=>{$('me2').textContent=x;$('me2').hidden=false};
+  if(!n)return bad('Isi nama murid.');if(t===null)return bad('No. WhatsApp tidak sah. Contoh: 0123456789.');if(M.some(m=>m.nama===n&&m.id!==mid?.id))return bad('Nama ini sudah ada dalam senarai.');
+  const st=$('mst').value;b.disabled=true;
+  try{await store.many([{id:mid?.id||baruId(),nama:n,kelas:$('mkl').value.trim(),dorm:$('mdorm').value,penjaga:$('mpj').value.trim(),tel:t,status:st,stahun:st?(mid&&mid.status===st&&mid.stahun)||+$('tahun').value:'',yma:mid?.yma||''}]);$('md').close();toast('Maklumat murid disimpan.')}catch(x){x.kod?bad(x.message):bad('Tidak dapat disimpan. Semak internet.')}b.disabled=false};
+
+/* ---------- Semak fail senarai dorm. Fail dibaca dalam pelayar sahaja; No. K/P tidak diambil ---------- */
+const libX=()=>window.XLSX?Promise.resolve():new Promise((ok,no)=>{const c=document.createElement('script');c.src='https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.mini.min.js';c.integrity='sha384-6fBkVFQw1YKyYpZpKf7bguegzeJqso45fTePEWGNuVaGy70fxEhICA/yswrPjW4+';c.crossOrigin='anonymous';c.onload=ok;c.onerror=()=>{c.remove();no()};document.head.append(c)});
+const tok=n=>key(n).normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/['’`]/g,'').replace(/[^A-Z]+/g,' ').split(' ').filter(w=>w&&!/^(BIN|BINTI|BT|BTE|B)$/.test(w)).map(w=>/^(MOHD|MUHD|MOHAM+[AE]D|MUHAM+AD)$/.test(w)?'MHD':w);
+function beza(a,b){let p=Array.from({length:b.length+1},(_,i)=>i);for(let i=1;i<=a.length;i++){const c=[i];for(let j=1;j<=b.length;j++)c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]!==b[j-1]));p=c}return p[b.length]}
+function hampir(a,b){const x=tok(a),y=tok(b),p=x.join(''),q=y.join(''),[s,l]=x.length<y.length?[x,y]:[y,x];return 1-beza(p,q)/Math.max(p.length,q.length,1)>=.85||(s.length>1&&s.every(w=>l.includes(w)))}
+let X=null;
+$('xbtn').onclick=()=>$('xfile').click();
+$('xfile').onchange=async()=>{const fs=[...$('xfile').files];$('xfile').value='';if(!fs.length||!ready)return;$('xr').hidden=false;$('xr').textContent='Sedang membaca fail…';
+  const rows=[];try{await libX();for(const f of fs){const wb=XLSX.read(await f.arrayBuffer()),all=wb.SheetNames.map(n=>[n,XLSX.utils.sheet_to_json(wb.Sheets[n],{header:1,defval:''})]),hd=r=>(r[0]||[]).map(c=>key(c)),ix=(h,re)=>h.findIndex(c=>re.test(c));
+      let use=all.filter(([,r])=>ix(hd(r),/^NAMA/)>=0&&ix(hd(r),/^DORM/)>=0);const tab=!use.length;if(tab)use=all.filter(([n,r])=>/^dorm/i.test(n)&&ix(hd(r),/^NAMA/)>=0);
+      for(const[n,r]of use){const h=hd(r),a=ix(h,/^NAMA/),d=ix(h,/^DORM/),b=ix(h,/^BLOK/),t=ix(h,/^TINGKATAN/),k=ix(h,/^KELAS/);for(const c of r.slice(1))if(key(c[a]))rows.push({nama:key(c[a]),dorm:String(tab?n:c[d]).trim(),blok:/PURI/.test(key(b>=0?c[b]:f.name))?'Aspuri':'Aspura',ting:key(t>=0?c[t]:''),kelas:key(k>=0?c[k]:'')})}}}
+  catch{$('xr').textContent='Fail tidak dapat dibaca. Semak internet dan pastikan fail itu Excel atau CSV.';return}
+  if(!rows.length){$('xr').textContent='Tiada lajur Nama dan Dorm dijumpai dalam fail itu.';return}
+  const g=new Map;for(const r of rows){const k=tok(r.nama).join('');g.has(k)?g.get(k).push(r):g.set(k,[r])}
+  const byK=new Map(M.map(m=>[tok(m.nama).join(''),m])),bloks=new Set(rows.map(r=>r.blok)),left=M.filter(m=>!g.has(tok(m.nama).join(''))&&(!m.dorm||bloks.has(dOf(m.dorm)?.blok)));
+  X={n:rows.length,L:[...g].map(([k,v])=>{const ds=[...new Map(v.map(r=>[dk(r.dorm),r])).values()].filter(r=>dk(r.dorm));return{r:v[0],ds,m:byK.get(k)||null,near:byK.has(k)?[]:left.filter(m=>hampir(m.nama,v[0].nama))}})};
+  const nr=new Set(X.L.flatMap(x=>x.near.map(m=>m.id)));X.out=left.filter(m=>!nr.has(m.id));papar()};
+function papar(){const L=X.L,ul=(t,a)=>a.length?`<details${a.length<9?' open':''}><summary>${esc(t)}: ${a.length}</summary><ul>${a.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></details>`:'';
+  const dup=L.filter(x=>x.ds.length>1),nod=L.filter(x=>!x.ds.length),near=L.filter(x=>x.near.length),mv=L.filter(x=>x.m&&x.ds.length===1&&dk(x.m.dorm)!==dk(x.ds[0].dorm)),same=L.filter(x=>x.m&&x.ds.length===1&&dk(x.m.dorm)===dk(x.ds[0].dorm)),add=L.filter(x=>!x.m&&!x.near.length),nd=[...new Set(L.flatMap(x=>x.ds).filter(r=>!dOf(r.dorm)).map(r=>r.dorm))];
+  $('xr').innerHTML=`<h2>Hasil semakan</h2><p>${L.length} nama dibaca${X.n>L.length?' ('+(X.n-L.length)+' baris berulang)':''}. ${same.length} murid sudah tally dengan aplikasi.</p>`
+   +dup.map(x=>`<div class="pick"><b>${esc(x.r.nama)}</b><label>Ada dalam ${x.ds.length} dorm. Pilih satu<select id="xd${L.indexOf(x)}"><option value="">Belum pilih (langkau)</option>${x.ds.map((r,i)=>`<option value="${i}">${esc(r.dorm)}</option>`).join('')}</select></label></div>`).join('')
+   +near.map(x=>`<div class="pick"><b>${esc(x.r.nama)}</b><label>Nama hampir sama dalam aplikasi<select id="xn${L.indexOf(x)}"><option value="">Belum pilih (langkau)</option>${x.near.map(m=>`<option value="${esc(m.id)}">Murid yang sama: ${esc(m.nama)}</option>`).join('')}<option value="+">Murid lain, tambah baharu</option></select></label></div>`).join('')
+   +ul('Ada nama, tiada dorm dalam fail',nod.map(x=>x.r.nama))+ul('Dorm akan ditukar',mv.map(x=>x.m.nama+': '+(dShow(x.m.dorm)||'tiada dorm')+' kepada '+x.ds[0].dorm))+ul('Murid akan ditambah',add.map(x=>x.r.nama+(x.ds.length===1?': '+x.ds[0].dorm:'')))+ul('Ada dalam aplikasi, tiada dalam fail',X.out.map(m=>m.nama+': '+(dShow(m.dorm)||'tiada dorm')))+ul('Dorm baharu akan dicipta',nd)
+   +`<label class="opt"><input type="checkbox" id="xk"><span>Isi juga tingkatan dan kelas daripada fail, jika masih kosong</span></label><div class="row"><button class="main" id="xs">Simpan ke aplikasi</button><button id="xc">Tutup</button></div>`;
+  $('xc').onclick=()=>{$('xr').hidden=true;X=null};$('xs').onclick=simpanX}
+async function simpanX(){if(busy)return;const out=[],nd=new Map;let skip=0;const isK=$('xk').checked;
+  X.L.forEach((x,i)=>{let m=x.m,d=x.ds[0];if(x.ds.length>1){const v=$('xd'+i).value;if(v===''){skip++;return}d=x.ds[v]}
+    if(x.near.length){const v=$('xn'+i).value;if(v===''){skip++;return}m=v==='+'?null:M.find(z=>z.id===v)}
+    if(d&&!dOf(d.dorm))nd.set(dk(d.dorm),d);const nama=d?(dOf(d.dorm)?.nama||d.dorm.replace(/^dorm\s*\d*\s*/i,'')):'',br=/^(PELAJAR BA|T\d BA|BA)/.test(x.r.kelas)||x.r.ting==='BARU',kl=isK&&/^\d$/.test(x.r.ting)?(br?'Tingkatan '+x.r.ting:x.r.ting+' '+x.r.kelas).trim():'';
+    const o={id:m?.id||baruId(),nama:m?.nama||x.r.nama,kelas:m?.kelas||kl,dorm:nama||m?.dorm||'',penjaga:m?.penjaga||'',tel:m?.tel||'',status:m?.status||(br?'Baru':''),stahun:m?.status?m.stahun:br?+$('tahun').value:'',yma:m?.yma||''};
+    if(!m||['kelas','dorm','status'].some(k=>(m[k]||'')!==o[k]))out.push(o)});
+  busy=true;$('xs').disabled=true;$('xs').textContent='Sedang menyimpan…';
+  try{for(const d of nd.values())await store.dorm({blok:d.blok,no:(d.dorm.match(/^dorm\s*(\d+)/i)||[])[1]||'',nama:d.dorm.replace(/^dorm\s*\d*\s*/i,''),kap:15});if(out.length)await store.many(out);X=null;$('xr').innerHTML=`<p><b>${out.length} murid dikemas kini.</b>${skip?' '+skip+' nama dilangkau kerana belum dipilih. Muat naik fail itu semula untuk memilihnya.':''}</p>`}
+  catch(x){oops(x);if($('xs')){$('xs').disabled=false;$('xs').textContent='Simpan ke aplikasi'}}
+  busy=false;$('go').disabled=!ready;students()}
+$('mlist').onclick=e=>{const d=e.target.dataset;if(d.e)muridDlg(M.find(x=>x.id===d.e));if(d.r){const m=M.find(x=>x.id===d.r);fill(m);go('jana');touch();scrollTo(0,0)}
   if(d.d){const m=M.find(x=>x.id===d.d);ask('Padam '+m.nama+'?','Murid dibuang daripada senarai. Resit yang sudah dijana tidak terjejas.','Padam murid',false,()=>store.del('murid',m.id))}};
 $('imp').onclick=async()=>{if(!ready||busy)return;const rows=$('paste').value.split(/\r?\n/).filter(l=>l.trim()).map(l=>l.split(l.includes('\t')?'\t':/[,;]/).map(c=>c.trim().replace(/^"|"$/g,''))).filter(c=>c[0]&&!/^nama/i.test(c[0]));
   if(!rows.length){$('impn').textContent='Tampal senarai dahulu.';return}
-  const dorms=[...$('dorm').options].map(o=>o.value).filter(Boolean);let badT=0,badD=0,n=0;const L=new Map;busy=true;$('imp').disabled=$('go').disabled=true;$('impn').textContent='Sedang menyimpan…';
-  try{for(const c of rows){const t=phone(c[4]);if(t===null)badT++;const w=key(c[2]).replace(/^VILLA /,''),dm=dorms.find(x=>w&&key(x).replace(/^VILLA /,'')===w)||'';if(c[2]&&!dm)badD++;
+  let badT=0,badD=0,n=0;const L=new Map;busy=true;$('imp').disabled=$('go').disabled=true;$('impn').textContent='Sedang menyimpan…';
+  try{for(const c of rows){const t=phone(c[4]);if(t===null)badT++;const dm=(c[2]&&dOf(c[2])?.nama)||'';if(c[2]&&!dm)badD++;
       const rec={nama:key(c[0]),kelas:c[1]||'',dorm:dm,penjaga:c[3]||'',tel:t||'',tahun:+$('tahun').value,status:/^bah?a?ru/i.test(c[5]||'')?'Baru':/^lama/i.test(c[5]||'')?'Lama':''};
       const d=studentDoc(rec);n++;if(d)L.set(d.nama,d)}
     if(L.size)await store.many([...L.values()]);
